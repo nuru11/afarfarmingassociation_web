@@ -1,0 +1,31 @@
+import { useEffect, useState } from 'react';
+
+export function useScrollSpy(sectionIds, offset = 120) {
+  const [activeId, setActiveId] = useState(sectionIds[0] || '');
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY < 80) {
+        setActiveId('');
+        return;
+      }
+
+      let current = '';
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        if (top <= offset) current = id;
+      }
+
+      setActiveId(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [sectionIds, offset]);
+
+  return activeId;
+}
